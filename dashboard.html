@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Air Quality Helmet</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f4f7fb;
+      color: #333;
+    }
+
+    .app {
+      max-width: 420px;
+      margin: auto;
+      background: #fff;
+      min-height: 100vh;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+    header {
+      background: linear-gradient(135deg, #007bff, #00c6ff);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .cards {
+      padding: 15px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: #f9fafc;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .card p {
+      margin: 8px 0 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .indicator {
+      margin: 20px;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: bold;
+      color: white;
+    }
+
+    .safe { background: #28a745; }
+    .moderate { background: #ffc107; color: #333; }
+    .danger { background: #dc3545; }
+
+    .chart {
+      margin: 20px;
+    }
+
+    canvas {
+      width: 100%;
+      background: #f9fafc;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px;
+      font-size: 12px;
+      color: #777;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="app">
+  <header>
+    <h2>Smart Air Quality Helmet</h2>
+    <div class="status">Live Pollution Monitoring</div>
+  </header>
+
+  <div class="cards">
+    <div class="card">
+      <h3>AQI</h3>
+      <p id="aqi">85</p>
+    </div>
+
+    <div class="card">
+      <h3>PM2.5 (µg/m³)</h3>
+      <p id="pm">45</p>
+    </div>
+
+    <div class="card">
+      <h3>CO (ppm)</h3>
+      <p id="co">2.1</p>
+    </div>
+
+    <div class="card">
+      <h3>Battery</h3>
+      <p id="battery">78%</p>
+    </div>
+  </div>
+
+  <div id="indicator" class="indicator safe">
+    Helmet Status: SAFE
+  </div>
+
+  <div class="chart">
+    <canvas id="pollutionChart" height="180"></canvas>
+  </div>
+
+  <footer>
+    © Smart Helmet | Ideathon 2026
+  </footer>
+</div>
+
+<script>
+  const aqiEl = document.getElementById("aqi");
+  const pmEl = document.getElementById("pm");
+  const coEl = document.getElementById("co");
+  const indicator = document.getElementById("indicator");
+
+  function updateData() {
+    let aqi = Math.floor(Math.random() * 200);
+    let pm = (Math.random() * 150).toFixed(1);
+    let co = (Math.random() * 5).toFixed(1);
+
+    aqiEl.innerText = aqi;
+    pmEl.innerText = pm;
+    coEl.innerText = co;
+
+    if (aqi < 80) {
+      indicator.className = "indicator safe";
+      indicator.innerText = "Helmet Status: SAFE";
+    } else if (aqi < 150) {
+      indicator.className = "indicator moderate";
+      indicator.innerText = "Helmet Status: MODERATE";
+    } else {
+      indicator.className = "indicator danger";
+      indicator.innerText = "Helmet Status: DANGEROUS";
+    }
+
+    addPoint(aqi);
+  }
+
+  /* Simple graph */
+  const canvas = document.getElementById("pollutionChart");
+  const ctx = canvas.getContext("2d");
+  let points = [];
+
+  function addPoint(value) {
+    if (points.length > 20) points.shift();
+    points.push(value);
+    drawChart();
+  }
+
+  function drawChart() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.beginPath();
+    ctx.moveTo(0, canvas.height - points[0]);
+
+    points.forEach((p, i) => {
+      ctx.lineTo(i * 15, canvas.height - p);
+    });
+
+    ctx.strokeStyle = "#007bff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  setInterval(updateData, 2000);
+</script>
+
+</body>
+</html>
